@@ -1,0 +1,866 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>일과 체크리스트</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: #1a1a2e;
+            min-height: 100vh;
+            padding: 20px;
+            color: #e0e0e0;
+        }
+
+        .container {
+            max-width: 500px;
+            margin: 0 auto;
+        }
+
+        /* 주간 현황 섹션 */
+        .weekly-summary {
+            background: #16213e;
+            border-radius: 16px;
+            padding: 24px;
+            margin-bottom: 20px;
+            border: 1px solid #2a3a5c;
+        }
+
+        .weekly-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .week-title {
+            font-size: 18px;
+            font-weight: 700;
+            color: #fff;
+        }
+
+        .week-badge {
+            background: #3b82f6;
+            color: white;
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        /* 카테고리별 누적 통계 */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .stat-card {
+            background: #2a3a5c;
+            border-radius: 12px;
+            padding: 16px 12px;
+            text-align: center;
+            transition: all 0.3s ease;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+        }
+
+        .stat-card.reading {
+            border-top: 3px solid #f59e0b;
+        }
+
+        .stat-card.study {
+            border-top: 3px solid #3b82f6;
+        }
+
+        .stat-card.exercise {
+            border-top: 3px solid #10b981;
+        }
+
+        .stat-icon {
+            font-size: 24px;
+            margin-bottom: 8px;
+        }
+
+        .stat-label {
+            font-size: 12px;
+            color: #94a3b8;
+            margin-bottom: 4px;
+        }
+
+        .stat-value {
+            font-size: 20px;
+            font-weight: 700;
+            color: #fff;
+        }
+
+        .stat-value span {
+            font-size: 12px;
+            color: #64748b;
+            font-weight: 400;
+        }
+
+        .stat-progress {
+            margin-top: 8px;
+            font-size: 11px;
+            color: #64748b;
+        }
+
+        .stat-progress .achieved {
+            color: #10b981;
+        }
+
+        /* 주간 진척률 바 */
+        .weekly-progress-bar {
+            margin-bottom: 20px;
+        }
+
+        .progress-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 8px;
+        }
+
+        .progress-label {
+            font-size: 14px;
+            color: #94a3b8;
+        }
+
+        .progress-percent {
+            font-size: 18px;
+            font-weight: 700;
+            color: #3b82f6;
+        }
+
+        .progress-bar {
+            background: #2a3a5c;
+            border-radius: 8px;
+            height: 10px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            background: linear-gradient(90deg, #3b82f6 0%, #10b981 100%);
+            height: 100%;
+            border-radius: 8px;
+            transition: width 0.4s ease;
+        }
+
+        /* 요일별 상세 (접기/펼치기) */
+        .week-details-toggle {
+            text-align: center;
+        }
+
+        .week-details-toggle button {
+            background: none;
+            border: none;
+            color: #3b82f6;
+            font-size: 13px;
+            cursor: pointer;
+            padding: 8px 16px;
+            transition: all 0.3s ease;
+        }
+
+        .week-details-toggle button:hover {
+            text-decoration: underline;
+        }
+
+        .week-details {
+            display: none;
+            margin-top: 16px;
+        }
+
+        .week-details.show {
+            display: block;
+        }
+
+        .day-row {
+            background: #2a3a5c;
+            border-radius: 10px;
+            padding: 12px 16px;
+            margin-bottom: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .day-row:hover {
+            background: #354766;
+        }
+
+        .day-row.today {
+            border: 1px solid #3b82f6;
+            background: rgba(59, 130, 246, 0.1);
+        }
+
+        .day-row.future {
+            opacity: 0.4;
+            cursor: not-allowed;
+        }
+
+        .day-row-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .day-row-left {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .day-row-name {
+            font-weight: 600;
+            color: #fff;
+            font-size: 14px;
+        }
+
+        .day-row-date {
+            font-size: 12px;
+            color: #64748b;
+        }
+
+        .today-label {
+            background: #3b82f6;
+            color: white;
+            padding: 2px 8px;
+            border-radius: 8px;
+            font-size: 10px;
+            font-weight: 600;
+        }
+
+        .day-row-status {
+            font-size: 12px;
+            color: #10b981;
+        }
+
+        .day-row-tasks {
+            display: none;
+            margin-top: 12px;
+            padding-top: 12px;
+            border-top: 1px solid #3a4a6c;
+        }
+
+        .day-row-tasks.expanded {
+            display: block;
+        }
+
+        .day-task-item {
+            display: flex;
+            align-items: center;
+            padding: 10px 12px;
+            background: #1a1a2e;
+            border-radius: 8px;
+            margin-bottom: 6px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .day-task-item:last-child {
+            margin-bottom: 0;
+        }
+
+        .day-task-item:hover:not(.disabled) {
+            background: #252540;
+        }
+
+        .day-task-item.completed {
+            background: rgba(16, 185, 129, 0.1);
+        }
+
+        .day-task-item.completed .day-task-text {
+            text-decoration: line-through;
+            color: #64748b;
+        }
+
+        .day-task-item.disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .day-task-checkbox {
+            width: 20px;
+            height: 20px;
+            border: 2px solid #3b82f6;
+            border-radius: 4px;
+            margin-right: 10px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            flex-shrink: 0;
+            transition: all 0.2s ease;
+        }
+
+        .day-task-item.completed .day-task-checkbox {
+            background: #10b981;
+            border-color: #10b981;
+        }
+
+        .day-task-checkbox::after {
+            content: '✓';
+            color: white;
+            font-size: 12px;
+            font-weight: bold;
+            opacity: 0;
+        }
+
+        .day-task-item.completed .day-task-checkbox::after {
+            opacity: 1;
+        }
+
+        .day-task-text {
+            font-size: 13px;
+            color: #e0e0e0;
+        }
+
+        /* 오늘 할 일 섹션 */
+        .today-section {
+            background: #16213e;
+            border-radius: 16px;
+            padding: 24px;
+            border: 1px solid #2a3a5c;
+        }
+
+        .today-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .today-title {
+            font-size: 18px;
+            font-weight: 700;
+            color: #fff;
+        }
+
+        .today-badge {
+            background: #3b82f6;
+            color: white;
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .today-progress {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 20px;
+            padding: 12px;
+            background: #2a3a5c;
+            border-radius: 10px;
+        }
+
+        .today-progress-text {
+            font-size: 14px;
+            color: #94a3b8;
+        }
+
+        .today-progress-percent {
+            font-size: 18px;
+            font-weight: 700;
+            color: #3b82f6;
+            margin-left: auto;
+        }
+
+        .checklist {
+            list-style: none;
+        }
+
+        .checklist-item {
+            display: flex;
+            align-items: center;
+            padding: 16px;
+            background: #2a3a5c;
+            border-radius: 12px;
+            margin-bottom: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: 1px solid transparent;
+        }
+
+        .checklist-item:hover {
+            background: #354766;
+            border-color: #3b82f6;
+            transform: translateX(4px);
+        }
+
+        .checklist-item.completed {
+            background: rgba(16, 185, 129, 0.15);
+            border-color: #10b981;
+        }
+
+        .checklist-item.completed .task-text {
+            text-decoration: line-through;
+            color: #64748b;
+        }
+
+        .checkbox {
+            width: 24px;
+            height: 24px;
+            border: 2px solid #3b82f6;
+            border-radius: 6px;
+            margin-right: 14px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            transition: all 0.3s ease;
+            flex-shrink: 0;
+        }
+
+        .checklist-item.completed .checkbox {
+            background: #10b981;
+            border-color: #10b981;
+        }
+
+        .checkbox::after {
+            content: '✓';
+            color: white;
+            font-weight: bold;
+            font-size: 14px;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .checklist-item.completed .checkbox::after {
+            opacity: 1;
+        }
+
+        .task-text {
+            font-size: 15px;
+            color: #e0e0e0;
+            font-weight: 500;
+        }
+
+        .complete-message {
+            text-align: center;
+            padding: 20px;
+            display: none;
+        }
+
+        .complete-message.show {
+            display: block;
+        }
+
+        .complete-message .emoji {
+            font-size: 40px;
+            margin-bottom: 8px;
+        }
+
+        .complete-message .text {
+            font-size: 16px;
+            color: #10b981;
+            font-weight: 600;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- 주간 현황 -->
+        <div class="weekly-summary">
+            <div class="weekly-header">
+                <h1 class="week-title">주간 현황</h1>
+                <span class="week-badge" id="weekBadge"></span>
+            </div>
+
+            <!-- 카테고리별 누적 통계 -->
+            <div class="stats-grid">
+                <div class="stat-card reading">
+                    <div class="stat-icon">📚</div>
+                    <div class="stat-label">독서</div>
+                    <div class="stat-value" id="readingValue">0<span>시간</span></div>
+                    <div class="stat-progress" id="readingProgress"></div>
+                </div>
+                <div class="stat-card study">
+                    <div class="stat-icon">💻</div>
+                    <div class="stat-label">학습</div>
+                    <div class="stat-value" id="studyValue">0<span>시간</span></div>
+                    <div class="stat-progress" id="studyProgress"></div>
+                </div>
+                <div class="stat-card exercise">
+                    <div class="stat-icon">🏃</div>
+                    <div class="stat-label">운동</div>
+                    <div class="stat-value" id="exerciseValue">0<span>회</span></div>
+                    <div class="stat-progress" id="exerciseProgress"></div>
+                </div>
+            </div>
+
+            <!-- 주간 전체 진척률 -->
+            <div class="weekly-progress-bar">
+                <div class="progress-header">
+                    <span class="progress-label">전체 달성률</span>
+                    <span class="progress-percent" id="weeklyPercent">0%</span>
+                </div>
+                <div class="progress-bar">
+                    <div class="progress-fill" id="weeklyProgressFill" style="width: 0%"></div>
+                </div>
+            </div>
+
+            <!-- 요일별 상세 토글 -->
+            <div class="week-details-toggle">
+                <button onclick="toggleWeekDetails()">
+                    <span id="weekDetailsToggleText">요일별 상세 보기 ▼</span>
+                </button>
+            </div>
+
+            <div class="week-details" id="weekDetails"></div>
+        </div>
+
+        <!-- 오늘 할 일 -->
+        <div class="today-section">
+            <div class="today-header">
+                <h2 class="today-title">오늘 할 일</h2>
+                <span class="today-badge" id="todayBadge"></span>
+            </div>
+
+            <div class="today-progress">
+                <span class="today-progress-text">오늘 진척률</span>
+                <div class="progress-bar" style="flex: 1; height: 8px;">
+                    <div class="progress-fill" id="todayProgressFill" style="width: 0%"></div>
+                </div>
+                <span class="today-progress-percent" id="todayPercent">0%</span>
+            </div>
+
+            <ul class="checklist" id="checklist"></ul>
+
+            <div class="complete-message" id="completeMessage">
+                <div class="emoji">🎉</div>
+                <div class="text">오늘 할 일 완료!</div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 요일별 일정 데이터 (시간 정보 포함)
+        const scheduleData = {
+            0: [
+                { task: '학습 2시간', category: 'study', hours: 2 },
+                { task: '주간 리뷰', category: 'review', hours: 0 }
+            ],
+            1: [{ task: '독서 1시간', category: 'reading', hours: 1 }],
+            2: [{ task: '독서 1시간', category: 'reading', hours: 1 }],
+            3: [{ task: '독서 1시간', category: 'reading', hours: 1 }],
+            4: [{ task: '독서 1시간', category: 'reading', hours: 1 }],
+            5: [
+                { task: '학습 4시간', category: 'study', hours: 4 },
+                { task: '운동 2시간', category: 'exercise', hours: 2 }
+            ],
+            6: [
+                { task: '학습 8시간', category: 'study', hours: 8 },
+                { task: '운동 2시간', category: 'exercise', hours: 2 }
+            ]
+        };
+
+        const dayNames = ['일', '월', '화', '수', '목', '금', '토'];
+        const dayNamesFull = ['일요일', '월요일', '화요일', '수요일', '목요일', '금요일', '토요일'];
+
+        const now = new Date();
+        const today = now.getDay();
+
+        let weekDetailsVisible = false;
+
+        function formatDate(date) {
+            return date.toISOString().split('T')[0];
+        }
+
+        function getWeekStart(date) {
+            const d = new Date(date);
+            d.setDate(d.getDate() - d.getDay());
+            d.setHours(0, 0, 0, 0);
+            return d;
+        }
+
+        function getWeekDates() {
+            const weekStart = getWeekStart(now);
+            const dates = [];
+            for (let i = 0; i < 7; i++) {
+                const d = new Date(weekStart);
+                d.setDate(weekStart.getDate() + i);
+                dates.push(d);
+            }
+            return dates;
+        }
+
+        function getWeekNumber(date) {
+            const firstDay = new Date(date.getFullYear(), date.getMonth(), 1);
+            return Math.ceil((date.getDate() + firstDay.getDay()) / 7);
+        }
+
+        function getStorageKey(date) {
+            return `checklist-${formatDate(date)}`;
+        }
+
+        function loadCompletedTasks(date) {
+            const saved = localStorage.getItem(getStorageKey(date));
+            return saved ? JSON.parse(saved) : [];
+        }
+
+        function saveCompletedTasks(date, completed) {
+            localStorage.setItem(getStorageKey(date), JSON.stringify(completed));
+        }
+
+        // 주간 누적 통계 계산
+        function calculateWeeklyStats() {
+            const weekDates = getWeekDates();
+            let stats = {
+                reading: { done: 0, total: 0 },
+                study: { done: 0, total: 0 },
+                exercise: { done: 0, total: 0 },
+                totalTasks: 0,
+                completedTasks: 0
+            };
+
+            weekDates.forEach((date, dayIndex) => {
+                const tasks = scheduleData[dayIndex];
+                const completed = loadCompletedTasks(date);
+                const isToday = formatDate(date) === formatDate(now);
+                const isFuture = date > now && !isToday;
+
+                if (isFuture) return;
+
+                tasks.forEach((taskObj, taskIndex) => {
+                    const isCompleted = completed.includes(taskIndex);
+
+                    // 전체 태스크 카운트
+                    stats.totalTasks++;
+                    if (isCompleted) stats.completedTasks++;
+
+                    // 카테고리별 통계
+                    if (taskObj.category === 'reading') {
+                        stats.reading.total += taskObj.hours;
+                        if (isCompleted) stats.reading.done += taskObj.hours;
+                    } else if (taskObj.category === 'study') {
+                        stats.study.total += taskObj.hours;
+                        if (isCompleted) stats.study.done += taskObj.hours;
+                    } else if (taskObj.category === 'exercise') {
+                        stats.exercise.total += 1; // 운동은 횟수로 계산
+                        if (isCompleted) stats.exercise.done += 1;
+                    }
+                });
+            });
+
+            return stats;
+        }
+
+        // 주간 현황 렌더링
+        function renderWeeklySummary() {
+            const weekNum = getWeekNumber(now);
+            document.getElementById('weekBadge').textContent = `${now.getMonth() + 1}월 ${weekNum}주차`;
+
+            const stats = calculateWeeklyStats();
+
+            // 독서 통계
+            document.getElementById('readingValue').innerHTML =
+                `${stats.reading.done}<span>시간</span>`;
+            document.getElementById('readingProgress').innerHTML =
+                `<span class="${stats.reading.done >= stats.reading.total ? 'achieved' : ''}">${stats.reading.done}/${stats.reading.total}시간 달성</span>`;
+
+            // 학습 통계
+            document.getElementById('studyValue').innerHTML =
+                `${stats.study.done}<span>시간</span>`;
+            document.getElementById('studyProgress').innerHTML =
+                `<span class="${stats.study.done >= stats.study.total ? 'achieved' : ''}">${stats.study.done}/${stats.study.total}시간 달성</span>`;
+
+            // 운동 통계
+            document.getElementById('exerciseValue').innerHTML =
+                `${stats.exercise.done}<span>회</span>`;
+            document.getElementById('exerciseProgress').innerHTML =
+                `<span class="${stats.exercise.done >= stats.exercise.total ? 'achieved' : ''}">${stats.exercise.done}/${stats.exercise.total}회 달성</span>`;
+
+            // 전체 진척률
+            const percent = stats.totalTasks > 0
+                ? Math.round((stats.completedTasks / stats.totalTasks) * 100)
+                : 0;
+            document.getElementById('weeklyPercent').textContent = percent + '%';
+            document.getElementById('weeklyProgressFill').style.width = percent + '%';
+        }
+
+        // 요일별 상세 토글
+        function toggleWeekDetails() {
+            weekDetailsVisible = !weekDetailsVisible;
+            const details = document.getElementById('weekDetails');
+            const toggleText = document.getElementById('weekDetailsToggleText');
+
+            if (weekDetailsVisible) {
+                details.classList.add('show');
+                toggleText.textContent = '요일별 상세 접기 ▲';
+                renderWeekDetails();
+            } else {
+                details.classList.remove('show');
+                toggleText.textContent = '요일별 상세 보기 ▼';
+            }
+        }
+
+        // 요일별 상세 렌더링
+        function renderWeekDetails() {
+            const weekDates = getWeekDates();
+            const container = document.getElementById('weekDetails');
+            container.innerHTML = '';
+
+            weekDates.forEach((date, dayIndex) => {
+                const tasks = scheduleData[dayIndex];
+                const completed = loadCompletedTasks(date);
+                const isToday = formatDate(date) === formatDate(now);
+                const isFuture = date > now && !isToday;
+                const allCompleted = completed.length === tasks.length;
+
+                const row = document.createElement('div');
+                row.className = 'day-row';
+                if (isToday) row.classList.add('today');
+                if (isFuture) row.classList.add('future');
+
+                const statusText = isFuture ? '예정' :
+                    allCompleted ? '✓ 완료' : `${completed.length}/${tasks.length}`;
+
+                row.innerHTML = `
+                    <div class="day-row-header">
+                        <div class="day-row-left">
+                            <span class="day-row-name">${dayNamesFull[dayIndex]}</span>
+                            <span class="day-row-date">${date.getMonth() + 1}/${date.getDate()}</span>
+                            ${isToday ? '<span class="today-label">오늘</span>' : ''}
+                        </div>
+                        <span class="day-row-status">${statusText}</span>
+                    </div>
+                    <div class="day-row-tasks" id="tasks-${dayIndex}">
+                        ${tasks.map((taskObj, i) => `
+                            <div class="day-task-item ${completed.includes(i) ? 'completed' : ''} ${isFuture ? 'disabled' : ''}"
+                                 data-day="${dayIndex}" data-task="${i}" data-date="${formatDate(date)}">
+                                <div class="day-task-checkbox"></div>
+                                <span class="day-task-text">${taskObj.task}</span>
+                            </div>
+                        `).join('')}
+                    </div>
+                `;
+
+                // 헤더 클릭시 펼치기/접기
+                row.querySelector('.day-row-header').addEventListener('click', () => {
+                    if (!isFuture) {
+                        row.querySelector('.day-row-tasks').classList.toggle('expanded');
+                    }
+                });
+
+                container.appendChild(row);
+            });
+
+            // 태스크 클릭 이벤트
+            container.querySelectorAll('.day-task-item:not(.disabled)').forEach(item => {
+                item.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    const dayIndex = parseInt(item.dataset.day);
+                    const taskIndex = parseInt(item.dataset.task);
+                    const dateStr = item.dataset.date;
+                    const date = new Date(dateStr + 'T00:00:00');
+
+                    togglePastTask(date, taskIndex, item);
+                });
+            });
+        }
+
+        // 과거 태스크 토글
+        function togglePastTask(date, taskIndex, element) {
+            element.classList.toggle('completed');
+
+            const completed = loadCompletedTasks(date);
+            const idx = completed.indexOf(taskIndex);
+
+            if (idx > -1) {
+                completed.splice(idx, 1);
+            } else {
+                completed.push(taskIndex);
+            }
+
+            saveCompletedTasks(date, completed);
+
+            // 모든 UI 업데이트
+            renderWeeklySummary();
+            renderWeekDetails();
+
+            // 오늘 데이터가 변경된 경우 오늘 섹션도 업데이트
+            if (formatDate(date) === formatDate(now)) {
+                renderTodayTasks();
+            }
+        }
+
+        // 오늘 할 일 렌더링
+        function renderTodayTasks() {
+            document.getElementById('todayBadge').textContent = dayNamesFull[today];
+
+            const checklist = document.getElementById('checklist');
+            checklist.innerHTML = '';
+            const completed = loadCompletedTasks(now);
+            const todayTasks = scheduleData[today];
+
+            todayTasks.forEach((taskObj, index) => {
+                const li = document.createElement('li');
+                li.className = 'checklist-item';
+                if (completed.includes(index)) {
+                    li.classList.add('completed');
+                }
+
+                li.innerHTML = `
+                    <div class="checkbox"></div>
+                    <span class="task-text">${taskObj.task}</span>
+                `;
+
+                li.addEventListener('click', () => toggleTodayTask(index, li));
+                checklist.appendChild(li);
+            });
+
+            updateTodayProgress();
+        }
+
+        function toggleTodayTask(index, element) {
+            element.classList.toggle('completed');
+
+            const completed = loadCompletedTasks(now);
+            const idx = completed.indexOf(index);
+
+            if (idx > -1) {
+                completed.splice(idx, 1);
+            } else {
+                completed.push(index);
+            }
+
+            saveCompletedTasks(now, completed);
+            updateTodayProgress();
+            renderWeeklySummary();
+
+            // 요일별 상세가 열려있으면 업데이트
+            if (weekDetailsVisible) {
+                renderWeekDetails();
+            }
+        }
+
+        function updateTodayProgress() {
+            const completed = loadCompletedTasks(now);
+            const todayTasks = scheduleData[today];
+            const percent = todayTasks.length > 0
+                ? Math.round((completed.length / todayTasks.length) * 100)
+                : 0;
+
+            document.getElementById('todayProgressFill').style.width = percent + '%';
+            document.getElementById('todayPercent').textContent = percent + '%';
+
+            const msg = document.getElementById('completeMessage');
+            msg.classList.toggle('show', percent === 100);
+        }
+
+        // 앱 시작
+        renderWeeklySummary();
+        renderTodayTasks();
+    </script>
+</body>
+</html>

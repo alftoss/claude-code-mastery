@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="홍길동 - Frontend Developer 포트폴리오">
+    <meta name="theme-color" content="#0a0a0f">
+    <title>홍길동 | Frontend Developer</title>
+
+    <!-- Google Fonts - Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <!-- Pretendard (CDN) -->
+    <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable.min.css" />
+
+    <!-- Stylesheet -->
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <!-- Header - 네비게이션 -->
+    <header class="header" id="header">
+        <nav class="nav">
+            <a href="#" class="nav__logo">홍길동</a>
+            <button class="nav__toggle" id="nav-toggle" aria-label="메뉴 열기">
+                <span class="nav__toggle-icon"></span>
+            </button>
+            <ul class="nav__menu" id="nav-menu">
+                <li class="nav__item"><a href="#about" class="nav__link">About</a></li>
+                <li class="nav__item"><a href="#skills" class="nav__link">Skills</a></li>
+                <li class="nav__item"><a href="#experience" class="nav__link">Experience</a></li>
+                <li class="nav__item"><a href="#projects" class="nav__link">Projects</a></li>
+                <li class="nav__item"><a href="#contact" class="nav__link">Contact</a></li>
+                <li class="nav__item">
+                    <button class="theme-toggle" id="theme-toggle" aria-label="테마 변경">
+                        <span class="icon-sun">☀️</span>
+                        <span class="icon-moon">🌙</span>
+                    </button>
+                </li>
+            </ul>
+        </nav>
+    </header>
+
+    <main>
+        <!-- Hero - 프로필 소개 -->
+        <section class="hero" id="hero">
+            <div class="container">
+                <div class="hero__content">
+                    <span class="hero__greeting">안녕하세요, 저는</span>
+                    <h1 class="hero__title">홍길동</h1>
+                    <h2 class="hero__subtitle">Frontend Developer</h2>
+                    <p class="hero__description">
+                        사용자 경험을 중시하는 프론트엔드 개발자입니다.<br>
+                        클린 코드와 직관적인 UI를 추구합니다.
+                    </p>
+                    <div class="hero__buttons">
+                        <a href="#contact" class="btn btn--primary">연락하기</a>
+                        <a href="#projects" class="btn btn--outline">프로젝트 보기</a>
+                    </div>
+                </div>
+                <div class="hero__image">
+                    <div class="hero__image-placeholder">
+                        <span>Profile</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- About - 자기소개 -->
+        <section class="about section" id="about">
+            <div class="container">
+                <h2 class="section__title">About Me</h2>
+                <div class="about__content">
+                    <p>사용자 경험을 중시하는 프론트엔드 개발자입니다.</p>
+                    <p>클린 코드와 직관적인 UI를 추구하며, 끊임없이 새로운 기술을 학습하고 적용하는 것을 즐깁니다.</p>
+                    <p>팀원들과의 협업을 통해 더 나은 결과물을 만들어내는 것에 보람을 느낍니다.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Skills - 기술 스택 -->
+        <section class="skills section" id="skills">
+            <div class="container">
+                <h2 class="section__title">Skills</h2>
+                <div class="skills__grid">
+                    <div class="skills__category">
+                        <h3 class="skills__category-title">Frontend</h3>
+                        <ul class="skills__list">
+                            <li class="skills__item">HTML5</li>
+                            <li class="skills__item">CSS3 / Sass</li>
+                            <li class="skills__item">JavaScript (ES6+)</li>
+                            <li class="skills__item">TypeScript</li>
+                            <li class="skills__item">React</li>
+                        </ul>
+                    </div>
+                    <div class="skills__category">
+                        <h3 class="skills__category-title">Tools</h3>
+                        <ul class="skills__list">
+                            <li class="skills__item">Git / GitHub</li>
+                            <li class="skills__item">VS Code</li>
+                            <li class="skills__item">Webpack / Vite</li>
+                            <li class="skills__item">npm / yarn</li>
+                        </ul>
+                    </div>
+                    <div class="skills__category">
+                        <h3 class="skills__category-title">Design</h3>
+                        <ul class="skills__list">
+                            <li class="skills__item">Figma</li>
+                            <li class="skills__item">Adobe XD</li>
+                            <li class="skills__item">Responsive Design</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Experience - 경력사항 -->
+        <section class="experience section" id="experience">
+            <div class="container">
+                <h2 class="section__title">Experience</h2>
+                <div class="timeline">
+                    <article class="timeline__item">
+                        <div class="timeline__date">2022 ~ 현재</div>
+                        <h3 class="timeline__title">ABC 테크</h3>
+                        <p class="timeline__role">프론트엔드 개발자</p>
+                        <ul class="timeline__description">
+                            <li>React 기반 웹 서비스 UI 개발</li>
+                            <li>디자인 시스템 구축 및 컴포넌트 라이브러리 개발</li>
+                            <li>웹 접근성 개선 및 성능 최적화</li>
+                        </ul>
+                    </article>
+                    <article class="timeline__item">
+                        <div class="timeline__date">2020 ~ 2022</div>
+                        <h3 class="timeline__title">XYZ 스타트업</h3>
+                        <p class="timeline__role">주니어 프론트엔드 개발자</p>
+                        <ul class="timeline__description">
+                            <li>반응형 웹사이트 개발</li>
+                            <li>JavaScript/jQuery 기반 인터랙션 구현</li>
+                        </ul>
+                    </article>
+                </div>
+            </div>
+        </section>
+
+        <!-- Projects - 프로젝트 -->
+        <section class="projects section" id="projects">
+            <div class="container">
+                <h2 class="section__title">Projects</h2>
+                <div class="projects__grid">
+                    <article class="project-card">
+                        <div class="project-card__image">
+                            <div class="project-card__image-placeholder">
+                                <span>Portfolio</span>
+                            </div>
+                        </div>
+                        <div class="project-card__content">
+                            <h3 class="project-card__title">포트폴리오 사이트</h3>
+                            <p class="project-card__description">모던한 다크 테마의 개인 웹 이력서</p>
+                            <div class="project-card__tags">
+                                <span class="tag">HTML5</span>
+                                <span class="tag">CSS3</span>
+                                <span class="tag">JavaScript</span>
+                            </div>
+                        </div>
+                    </article>
+                    <article class="project-card">
+                        <div class="project-card__image">
+                            <div class="project-card__image-placeholder">
+                                <span>Todo App</span>
+                            </div>
+                        </div>
+                        <div class="project-card__content">
+                            <h3 class="project-card__title">Todo 앱</h3>
+                            <p class="project-card__description">React 기반 할일 관리 애플리케이션</p>
+                            <div class="project-card__tags">
+                                <span class="tag">React</span>
+                                <span class="tag">TypeScript</span>
+                                <span class="tag">Tailwind</span>
+                            </div>
+                        </div>
+                    </article>
+                </div>
+            </div>
+        </section>
+
+        <!-- Contact - 연락처 -->
+        <section class="contact section" id="contact">
+            <div class="container">
+                <h2 class="section__title">Contact</h2>
+                <div class="contact__content">
+                    <div class="contact__info">
+                        <div class="contact__item">
+                            <span class="contact__label">Email</span>
+                            <a href="mailto:gildong@email.com">gildong@email.com</a>
+                        </div>
+                        <div class="contact__item">
+                            <span class="contact__label">GitHub</span>
+                            <a href="https://github.com/gildong" target="_blank" rel="noopener">
+                                github.com/gildong
+                            </a>
+                        </div>
+                        <div class="contact__item">
+                            <span class="contact__label">LinkedIn</span>
+                            <a href="https://linkedin.com/in/gildong" target="_blank" rel="noopener">
+                                linkedin.com/in/gildong
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <p>&copy; 2024 홍길동. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <!-- JavaScript -->
+    <script src="js/main.js"></script>
+</body>
+</html>
